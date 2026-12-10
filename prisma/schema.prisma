@@ -1,0 +1,318 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  STAFF
+}
+
+enum LeadStatus {
+  NEW
+  ASSIGNED
+  CONTACTED
+  INTERESTED
+  NOT_INTERESTED
+  FOLLOW_UP
+  CONVERTED
+  CLOSED
+}
+
+enum CallOutcome {
+  CONNECTED
+  NO_ANSWER
+  BUSY
+  SWITCHED_OFF
+  WRONG_NUMBER
+  CALLBACK
+}
+
+enum FollowUpStatus {
+  PENDING
+  DONE
+  CANCELLED
+}
+
+enum DocumentStatus {
+  PENDING
+  UPLOADED
+  VERIFIED
+  REJECTED
+}
+
+enum DocumentType {
+  PAN
+  AADHAAR
+  SALARY_SLIP
+  BANK_STATEMENT
+  PHOTO
+  ADDRESS_PROOF
+  ITR
+  OTHER
+}
+
+enum ApplicationStatus {
+  DOCUMENTS_PENDING
+  SUBMITTED_TO_BANK
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  DISBURSED
+  CLOSED
+}
+
+model User {
+  id             String   @id @default(cuid())
+  name           String
+  email          String   @unique
+  phone          String?
+  passwordHash   String
+  role           Role
+  isActive       Boolean  @default(true)
+  sessionVersion Int      @default(1)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  assignedLeads       Lead[]                     @relation("LeadCurrentAssignee")
+  assignmentsMade     LeadAssignment[]           @relation("AssignmentBy")
+  assignmentsReceived LeadAssignment[]           @relation("AssignmentTo")
+  callLogs            CallLog[]
+  followUps           FollowUp[]
+  documentsUploaded   Document[]                 @relation("DocumentUploadedBy")
+  documentsVerified   Document[]                 @relation("DocumentVerifiedBy")
+  applicationsOwned   LoanApplication[]          @relation("ApplicationOwner")
+  statusChanges       ApplicationStatusHistory[]
+  dailyTargets        DailyTarget[]
+  auditLogs           AuditLog[]                 @relation("AuditActor")
+
+  @@index([role, isActive])
+}
+
+model Lead {
+  id                String     @id @default(cuid())
+  name              String
+  phone             String
+  email             String?
+  city              String?
+  source            String?
+  loanAmount        Decimal?   @db.Decimal(12, 2)
+  notes             String?
+  status            LeadStatus @default(NEW)
+  currentAssigneeId String?
+  currentAssignee   User?      @relation("LeadCurrentAssignee", fields: [currentAssigneeId], references: [id])
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  assignments  LeadAssignment[]
+  callLogs     CallLog[]
+  followUps    FollowUp[]
+  documents    Document[]
+  applications LoanApplication[]
+
+  @@index([phone])
+  @@index([status])
+  @@index([currentAssigneeId, status])
+  @@index([createdAt])
+}
+
+model LeadAssignment {
+  id           String    @id @default(cuid())
+  leadId       String
+  lead         Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  assignedToId String
+  assignedTo   User      @relation("AssignmentTo", fields: [assignedToId], references: [id])
+  assignedById String
+  assignedBy   User      @relation("AssignmentBy", fields: [assignedById], references: [id])
+  assignedAt   DateTime  @default(now())
+  unassignedAt DateTime?
+  isActive     Boolean   @default(true)
+  reason       String?
+
+  @@index([leadId, isActive])
+  @@index([assignedToId, isActive])
+  @@index([assignedAt])
+}
+
+model CallLog {
+  id           String      @id @default(cuid())
+  leadId       String
+  lead         Lead        @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User        @relation(fields: [userId], references: [id])
+  outcome      CallOutcome
+  remarks      String?
+  durationSec  Int?
+  followUpDate DateTime?
+  calledAt     DateTime    @default(now())
+  createdAt    DateTime    @default(now())
+
+  @@index([leadId, calledAt])
+  @@index([userId, calledAt])
+  @@index([calledAt])
+}
+
+model FollowUp {
+  id          String         @id @default(cuid())
+  leadId      String
+  lead        Lead           @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User           @relation(fields: [userId], references: [id])
+  dueAt       DateTime
+  note        String?
+  status      FollowUpStatus @default(PENDING)
+  completedAt DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([userId, status, dueAt])
+  @@index([leadId, status])
+  @@index([dueAt, status])
+}
+
+model Bank {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  code      String?  @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  schemes      LoanScheme[]
+  applications LoanApplication[]
+}
+
+model LoanScheme {
+  id                String         @id @default(cuid())
+  bankId            String
+  bank              Bank           @relation(fields: [bankId], references: [id])
+  name              String
+  interestRate      Decimal        @db.Decimal(5, 2)
+  minAmount         Decimal        @db.Decimal(12, 2)
+  maxAmount         Decimal        @db.Decimal(12, 2)
+  tenureMinMonths   Int
+  tenureMaxMonths   Int
+  processingFeePct  Decimal?       @db.Decimal(5, 2)
+  requiredDocuments DocumentType[]
+  isActive          Boolean        @default(true)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  applications LoanApplication[]
+
+  @@index([bankId, isActive])
+}
+
+model Document {
+  id              String          @id @default(cuid())
+  leadId          String
+  lead            Lead            @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  applicationId   String?
+  application     LoanApplication? @relation(fields: [applicationId], references: [id])
+  uploadedById    String
+  uploadedBy      User            @relation("DocumentUploadedBy", fields: [uploadedById], references: [id])
+  verifiedById    String?
+  verifiedBy      User?           @relation("DocumentVerifiedBy", fields: [verifiedById], references: [id])
+  type            DocumentType
+  fileName        String
+  storageKey      String
+  mimeType        String
+  sizeBytes       Int
+  status          DocumentStatus  @default(UPLOADED)
+  rejectionReason String?
+  uploadedAt      DateTime        @default(now())
+  verifiedAt      DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([leadId, type])
+  @@index([applicationId, status])
+  @@index([status, createdAt])
+  @@index([uploadedById])
+}
+
+model LoanApplication {
+  id              String            @id @default(cuid())
+  leadId          String
+  lead            Lead              @relation(fields: [leadId], references: [id])
+  bankId          String
+  bank            Bank              @relation(fields: [bankId], references: [id])
+  schemeId        String
+  scheme          LoanScheme        @relation(fields: [schemeId], references: [id])
+  assignedToId    String
+  assignedTo      User              @relation("ApplicationOwner", fields: [assignedToId], references: [id])
+  status          ApplicationStatus @default(DOCUMENTS_PENDING)
+  requestedAmount Decimal           @db.Decimal(12, 2)
+  approvedAmount  Decimal?          @db.Decimal(12, 2)
+  disbursedAmount Decimal?          @db.Decimal(12, 2)
+  referenceNumber String?
+  notes           String?
+  rejectionReason String?
+  appliedAt       DateTime          @default(now())
+  submittedAt     DateTime?
+  approvedAt      DateTime?
+  disbursedAt     DateTime?
+  closedAt        DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  documents     Document[]
+  statusHistory ApplicationStatusHistory[]
+
+  @@index([status])
+  @@index([assignedToId, status])
+  @@index([bankId, status])
+  @@index([schemeId, status])
+  @@index([leadId])
+  @@index([createdAt])
+}
+
+model ApplicationStatusHistory {
+  id            String             @id @default(cuid())
+  applicationId String
+  application   LoanApplication    @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  fromStatus    ApplicationStatus?
+  toStatus      ApplicationStatus
+  changedById   String
+  changedBy     User               @relation(fields: [changedById], references: [id])
+  note          String?
+  changedAt     DateTime           @default(now())
+
+  @@index([applicationId, changedAt])
+  @@index([changedById])
+}
+
+model DailyTarget {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date        DateTime @db.Date
+  targetCount Int      @default(100)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, date])
+  @@index([date])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id])
+  action     String
+  entityType String
+  entityId   String
+  before     Json?
+  after      Json?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId, createdAt])
+  @@index([createdAt])
+}
