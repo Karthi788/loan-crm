@@ -5,6 +5,7 @@ import { db } from "@/server/db";
 import { requireAuth } from "@/server/auth/guards";
 import { audit } from "./audit.service";
 import { canTransitionLead } from "@/lib/transitions";
+import { canAccessLead } from "@/lib/permissions";
 import type { CallOutcome, LeadStatus, Prisma } from "@prisma/client";
 import { istDayRange } from "@/lib/time";
 
@@ -22,7 +23,7 @@ export async function logCallAction(input: z.input<typeof schema>) {
 
   const lead = await db.lead.findUnique({ where: { id: data.leadId }, select: { id: true, status: true, currentAssigneeId: true, name: true } });
   if (!lead) return { ok: false as const, error: "Lead not found." };
-  if (user.role !== "ADMIN" && lead.currentAssigneeId !== user.id) return { ok: false as const, error: "Forbidden." };
+  if (!canAccessLead(user, lead)) return { ok: false as const, error: "Forbidden." };
 
   const now = new Date();
   let followUpAt: Date | null = null;
