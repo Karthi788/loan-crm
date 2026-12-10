@@ -13,6 +13,8 @@ const nav = [
   { href: "/staff/performance", label: "Performance", icon: BarChart3 },
 ];
 
+export const dynamic = 'force-dynamic';
+
 export default async function StaffLayout({ children }: { children: React.ReactNode }) {
   const user = await requireRole("STAFF");
   return (

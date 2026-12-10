@@ -1,8 +1,33 @@
-export default function Page() {
+import { db } from "@/server/db";
+import { requireRole } from "@/server/auth/guards";
+import { istDateKey } from "@/lib/time";
+import { TargetsClient } from "@/components/admin/targets-client";
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+export default async function TargetsPage({ searchParams }: { searchParams: { date?: string } }) {
+  await requireRole("ADMIN");
+  const dateKey = DATE_RE.test(searchParams.date || "") ? (searchParams.date as string) : istDateKey();
+  const dateOnly = new Date(`${dateKey}T00:00:00.000Z`);
+
+  const [staff, rows] = await Promise.all([
+    db.user.findMany({
+      where: { role: "STAFF" },
+      select: { id: true, name: true, email: true, isActive: true },
+      orderBy: [{ isActive: "desc" }, { name: "asc" }],
+    }),
+    db.dailyTarget.findMany({ where: { date: dateOnly }, select: { userId: true, targetCount: true } }),
+  ]);
+
+  const targets = Object.fromEntries(rows.map((r) => [r.userId, r.targetCount]));
+
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-slate-900 capitalize">targets</h1>
-      <p className="mt-2 text-sm text-slate-500">This module is being built. Core wiring is in place.</p>
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-2xl font-bold text-slate-900">Daily Targets</h1>
+        <p className="text-sm text-slate-500">Set per-staff call targets. Reports and the staff queue use these values.</p>
+      </div>
+      <TargetsClient staff={staff} dateKey={dateKey} targets={targets} basePath="/admin/targets" />
     </div>
   );
 }

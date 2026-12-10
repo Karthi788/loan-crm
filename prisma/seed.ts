@@ -1,3 +1,4 @@
+import "dotenv/config";
 ﻿import { PrismaClient, Role, LeadStatus, CallOutcome, FollowUpStatus, DocumentStatus, DocumentType, ApplicationStatus } from "@prisma/client";
 import bcrypt from "bcryptjs";
 

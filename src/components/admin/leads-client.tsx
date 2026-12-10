@@ -10,7 +10,7 @@ type Lead = { id: string; name: string; phone: string; email: string | null; cit
 type Staff = { id: string; name: string };
 type ImportRow = { name: string; phone: string; email?: string; city?: string; source?: string; loanAmount?: string; notes?: string };
 
-export function LeadsClient({ items, total, page, pageSize, q, status, staff }: { items: Lead[]; total: number; page: number; pageSize: number; q: string; status: string; staff: Staff[] }) {
+export function LeadsClient({ items, total, page, pageSize, q, status, staff, basePath = "/admin/leads" }: { items: Lead[]; total: number; page: number; pageSize: number; q: string; status: string; staff: Staff[]; basePath?: string }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [selected, setSelected] = useState<string[]>([]);
@@ -28,7 +28,7 @@ export function LeadsClient({ items, total, page, pageSize, q, status, staff }: 
     const sp = new URLSearchParams();
     const nq = next.q ?? q; const ns = next.status ?? status; const np = next.page ?? 1;
     if (nq) sp.set("q", nq); if (ns) sp.set("status", ns); sp.set("page", String(np));
-    router.push(`/admin/leads?${sp.toString()}`);
+    router.push(`${basePath}?${sp.toString()}`);
   }
 
   async function onCreate(formData: FormData) {
