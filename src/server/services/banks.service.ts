@@ -12,7 +12,7 @@ export async function createBankAction(formData: FormData) {
   if (!name) return { ok: false as const, error: "Bank name required." };
   const bank = await db.bank.create({ data: { name, code: code || null } });
   await audit(db, { actorId: admin.id, action: "BANK_CREATED", entityType: "Bank", entityId: bank.id, after: { name } });
-  revalidatePath("/admin/banks"); revalidatePath("/mobile/admin/banks");
+  revalidatePath("/admin/banks"); 
   return { ok: true as const };
 }
 
@@ -20,7 +20,7 @@ export async function toggleBankAction(id: string, isActive: boolean) {
   const admin = await requireRole("ADMIN");
   await db.bank.update({ where: { id }, data: { isActive } });
   await audit(db, { actorId: admin.id, action: "BANK_TOGGLED", entityType: "Bank", entityId: id, after: { isActive } });
-  revalidatePath("/admin/banks"); revalidatePath("/mobile/admin/banks");
+  revalidatePath("/admin/banks"); 
   return { ok: true as const };
 }
 
@@ -40,7 +40,7 @@ export async function createSchemeAction(formData: FormData) {
   }
   const scheme = await db.loanScheme.create({ data: { bankId, name, interestRate, minAmount, maxAmount, tenureMinMonths, tenureMaxMonths, processingFeePct, requiredDocuments } });
   await audit(db, { actorId: admin.id, action: "SCHEME_CREATED", entityType: "LoanScheme", entityId: scheme.id, after: { name, bankId } });
-  revalidatePath("/admin/banks"); revalidatePath("/mobile/admin/banks");
+  revalidatePath("/admin/banks"); 
   return { ok: true as const };
 }
 
@@ -48,6 +48,7 @@ export async function toggleSchemeAction(id: string, isActive: boolean) {
   const admin = await requireRole("ADMIN");
   await db.loanScheme.update({ where: { id }, data: { isActive } });
   await audit(db, { actorId: admin.id, action: "SCHEME_TOGGLED", entityType: "LoanScheme", entityId: id, after: { isActive } });
-  revalidatePath("/admin/banks"); revalidatePath("/mobile/admin/banks");
+  revalidatePath("/admin/banks"); 
   return { ok: true as const };
 }
+

@@ -4,55 +4,54 @@ A full-stack loan sales & call-centre CRM built with **Next.js 14 (App Router)**
 **TypeScript**, **Prisma** and **PostgreSQL (Supabase-ready)**. It covers the whole
 lead-to-disbursal journey: lead import & distribution, staff calling queues,
 follow-ups, document verification, bank/scheme management, loan applications,
-targets, reporting and a mobile admin UI.
+targets, reporting and a fully responsive admin UI.
 
 ---
 
 ## Feature overview
 
 ### Admin
-- **Dashboard** – today's calls vs target, interested leads, pending/overdue
+- **Dashboard** — today's calls vs target, interested leads, pending/overdue
   follow-ups, approved/disbursed amounts, application stage breakdown and a staff
   leaderboard.
-- **Leads** – search, filter, paginate, manual add, CSV/XLSX import with preview,
+- **Leads** — search, filter, paginate, manual add, CSV/XLSX import with preview,
   validation and duplicate detection (in-file + database), sample CSV download,
   manual assignment and automatic equal distribution.
-- **Distribution** – auto-distribute unassigned `NEW` leads round-robin across
+- **Distribution** — auto-distribute unassigned `NEW` leads round-robin across
   active staff (least-loaded first) and reassign assigned-but-never-called leads.
-- **Employees & access** – create staff/admin accounts, activate/deactivate
+- **Employees & access** — create staff/admin accounts, activate/deactivate
   (invalidates live sessions via `sessionVersion`) and reset passwords.
-- **Targets** – per-staff daily call targets for any date, with a bulk "apply to
+- **Targets** — per-staff daily call targets for any date, with a bulk "apply to
   all" action.
-- **Customers** – read-only 360° view of every lead: contact details, call
+- **Customers** — read-only 360° view of every lead: contact details, call
   history, pending follow-ups, applications and documents.
-- **Follow-ups** – company-wide queue grouped by overdue / today / upcoming,
+- **Follow-ups** — company-wide queue grouped by overdue / today / upcoming,
   filterable by staff, with one-click completion.
-- **Documents** – review uploads, verify, reject with a required reason, and open
+- **Documents** — review uploads, verify, reject with a required reason, and open
   files through short-lived signed URLs.
-- **Banks & schemes** – manage partner banks and loan schemes (rate, amount range,
+- **Banks & schemes** — manage partner banks and loan schemes (rate, amount range,
   tenure, processing fee and required document checklist).
-- **Applications** – create applications, enforce a status state machine, verify
+- **Applications** — create applications, enforce a status state machine, verify
   required documents before submission, and record approvals/disbursals/rejections
   with a full status history.
-- **Reports** – date-range operational metrics (calls, leads, applications,
+- **Reports** — date-range operational metrics (calls, leads, applications,
   follow-ups, approvals/disbursals, staff performance) plus **CSV export** for
   leads, calls, applications, follow-ups and staff performance.
 
 ### Staff
-- **Today** – IST-aware calling queue with daily target progress, tap-to-call
+- **Today** — IST-aware calling queue with daily target progress, tap-to-call
   (`tel:`), quick outcome/remarks/follow-up/status logging and automatic next-lead
   flow.
 - **My leads**, **Interested / Not interested** lists.
-- **Follow-ups** – overdue / today / upcoming, call and mark done.
-- **Documents** – upload PDF/JPG/PNG (max 4 MB) against a lead or application.
-- **Applications** – create and track their own applications.
-- **Performance** – 30-day call volume and outcome breakdown.
+- **Follow-ups** — overdue / today / upcoming, call and mark done.
+- **Documents** — upload PDF/JPG/PNG (max 4 MB) against a lead or application.
+- **Applications** — create and track their own applications.
+- **Performance** — 30-day call volume and outcome breakdown.
 
-### Mobile admin
-`/mobile/admin` is a phone-framed admin experience with **full action parity**
-against the desktop admin: dashboard, leads (import/assign/distribute), distribution,
-employees, targets, customers, follow-ups, documents, banks, applications and
-reports/CSV export.
+### Responsive UI
+The single admin portal adapts to every device - the sidebar collapses to a menu on
+phones/tablets, tables scroll horizontally, and grids reflow from 1 to 4 columns.
+There is no separate mobile route or mode to switch between.
 
 ---
 
@@ -83,7 +82,6 @@ src/
     (admin)/admin/     # Desktop admin pages
     (staff)/staff/     # Staff pages
     (auth)/login/      # Login
-    mobile/admin/      # Mobile admin pages (reuse shared clients)
     api/               # Distribution, signed URLs, report CSV export
   components/
     admin/             # Client components for admin actions/views
@@ -159,7 +157,6 @@ Open:
 - Login: <http://localhost:3000/login>
 - Desktop admin: `/admin/dashboard`
 - Staff: `/staff/dashboard`
-- Mobile admin: `/mobile/admin`
 
 ### Demo credentials
 | Role | Email | Password |
@@ -187,9 +184,9 @@ Open:
 
 ## Roles & permissions
 
-- **ADMIN** – full access to the admin portal and mobile admin, all leads,
+- **ADMIN** - full access to the admin portal, all leads,
   documents, applications, employees, banks, targets and reports.
-- **STAFF** – access to the staff portal only; can read/act on leads currently
+- **STAFF** — access to the staff portal only; can read/act on leads currently
   assigned to them and applications they own.
 - `middleware.ts` blocks unauthenticated requests and redirects users away from
   the wrong area (admin ↔ staff).
@@ -218,7 +215,7 @@ Open:
 
 ## Reports & CSV export
 
-`/admin/reports` and `/mobile/admin/reports` accept `?from=YYYY-MM-DD&to=YYYY-MM-DD`
+`/admin/reports` accepts `?from=YYYY-MM-DD&to=YYYY-MM-DD`
 and expose CSV downloads via:
 
 ```
@@ -236,9 +233,9 @@ npm test
 ```
 
 Covers:
-- `tests/transitions.test.ts` – lead/document/application state machines.
-- `tests/permissions.test.ts` – role and ownership rules.
-- `tests/distribution.test.ts` – balanced, deterministic lead distribution.
+- `tests/transitions.test.ts` — lead/document/application state machines.
+- `tests/permissions.test.ts` — role and ownership rules.
+- `tests/distribution.test.ts` — balanced, deterministic lead distribution.
 
 ---
 
@@ -256,8 +253,7 @@ Covers:
 5. Deploy. Build command: `npm run build` (already runs `prisma generate`).
 6. After deploy, sign in with an admin account and verify:
    - `/admin/dashboard`, `/admin/reports`
-   - `/mobile/admin`
-   - a document upload + signed URL open
+      - a document upload + signed URL open
    - a CSV export download
 
 > The Supabase service role key is only used server-side. Never prefix it with
@@ -267,13 +263,13 @@ Covers:
 
 ## Troubleshooting
 
-- **`P1001: Can't reach database server`** – Postgres isn't running or the URL is
+- **`P1001: Can't reach database server`** — Postgres isn't running or the URL is
   wrong. Start Postgres/Supabase and re-run `npx prisma db push`.
-- **Windows `EPERM`/file-lock during `prisma generate`** – stop running `next dev`
+- **Windows `EPERM`/file-lock during `prisma generate`** — stop running `next dev`
   / node processes and retry `npm run build`.
-- **Document upload fails** – confirm `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
+- **Document upload fails** — confirm `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
   and that the bucket exists. Files must be PDF/JPG/PNG and ≤ 4 MB.
-- **Logged out unexpectedly** – deactivation or a password reset increments
+- **Logged out unexpectedly** — deactivation or a password reset increments
   `sessionVersion`, intentionally invalidating existing sessions.
 
 ---
@@ -283,7 +279,9 @@ Covers:
 Implemented end-to-end: foundation/auth, leads & distribution, staff calling &
 follow-ups, documents & verification, banks/schemes, applications & status
 history, admin dashboard & reports/CSV, targets, customers, admin follow-ups, and
-desktop + mobile admin parity. Unit tests and this guide are included.
+a single responsive UI for desktop, tablet and phone. Unit tests and this guide are included.
 
 Possible next steps: e-mail/SMS notifications, per-bank document variants, audit
 log viewer, and scheduled report delivery.
+
+

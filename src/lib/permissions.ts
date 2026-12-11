@@ -15,7 +15,7 @@ export function isStaff(user: Pick<Actor, "role">) {
   return user.role === "STAFF";
 }
 
-/** Admin portal (desktop + mobile admin) is restricted to ADMIN. */
+/** Admin portal is restricted to ADMIN. */
 export function canAccessAdminArea(role: Role) {
   return role === "ADMIN";
 }

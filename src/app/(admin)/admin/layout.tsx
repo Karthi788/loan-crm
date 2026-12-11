@@ -2,6 +2,7 @@
 import { requireRole } from "@/server/auth/guards";
 import { logoutAction } from "@/server/auth/actions";
 import { LayoutDashboard, Users, UserCog, Share2, Target, CalendarClock, FileCheck, Building2, Briefcase, BarChart3, LogOut, Phone } from "lucide-react";
+import { CloseDetailsOnNavigate } from "@/components/admin/close-details-on-navigate";
 
 const nav = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -50,14 +51,26 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <span className="hidden text-sm text-slate-500 lg:block">Loan Sales & Call Centre CRM</span>
           </div>
           <div className="flex items-center gap-3">
-            <a href="/mobile/admin" className="hidden rounded-lg border px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:inline-flex">Mobile UI</a>
             <div className="text-right hidden sm:block"><div className="text-sm font-medium text-slate-800">{user.name}</div><div className="text-xs text-slate-500">Admin</div></div>
-            <form action={logoutAction} className="lg:hidden"><button className="rounded-lg border px-3 py-1.5 text-xs font-medium">Sign out</button></form>
+            <details className="relative lg:hidden">
+              <summary className="list-none cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 [&::-webkit-details-marker]:hidden">Menu</summary>
+              <div className="absolute right-0 z-30 mt-2 w-60 rounded-xl border bg-white p-2 shadow-lg">
+                <CloseDetailsOnNavigate />
+                <div className="px-3 py-1 text-xs font-medium text-slate-500">{user.name} · Admin</div>
+                <nav className="max-h-[65vh] space-y-0.5 overflow-y-auto pt-1">
+                  {nav.map((item) => { const Icon = item.icon; return (
+                    <Link key={item.href} href={item.href} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">
+                      <Icon className="h-4 w-4 text-slate-500" />{item.label}
+                    </Link>
+                  );})}
+                </nav>
+                <div className="mt-1 border-t pt-1">
+                  <form action={logoutAction}><button className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"><LogOut className="h-4 w-4" />Sign out</button></form>
+                </div>
+              </div>
+            </details>
           </div>
         </header>
-        <div className="border-b bg-white px-4 py-2 lg:hidden overflow-x-auto">
-          <div className="flex gap-2 min-w-max">{nav.map(i => <Link key={i.href} href={i.href} className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700">{i.label}</Link>)}</div>
-        </div>
         <main className="flex-1 p-4 lg:p-6">{children}</main>
       </div>
     </div>

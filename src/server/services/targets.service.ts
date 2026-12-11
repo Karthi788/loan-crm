@@ -19,7 +19,7 @@ export async function upsertTargetAction(formData: FormData) {
   });
   await audit(db, { actorId: admin.id, action: "TARGET_UPSERTED", entityType: "DailyTarget", entityId: userId, metadata: { date, targetCount } });
   revalidatePath("/admin/targets");
-  revalidatePath("/mobile/admin/targets");
+  
   return { ok: true as const };
 }
 
@@ -42,6 +42,7 @@ export async function bulkUpsertTargetsAction(userIds: string[], date: string, t
   });
   await audit(db, { actorId: admin.id, action: "TARGET_BULK_UPSERTED", entityType: "DailyTarget", entityId: date, metadata: { date, targetCount, count: userIds.length } });
   revalidatePath("/admin/targets");
-  revalidatePath("/mobile/admin/targets");
+  
   return { ok: true as const, count: userIds.length };
 }
+

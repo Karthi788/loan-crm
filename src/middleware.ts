@@ -29,6 +29,14 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // Retire the old separate mobile UI: send every legacy link to the responsive admin UI.
+  if (pathname === "/mobile/admin" || pathname.startsWith("/mobile/admin/")) {
+    const url = req.nextUrl.clone();
+    const rest = pathname.slice("/mobile/admin".length);
+    url.pathname = rest && rest !== "/more" ? `/admin${rest}` : "/admin/dashboard";
+    return NextResponse.redirect(url);
+  }
+
   if (isPublic) {
     if (pathname === "/login" && session?.role) {
       const url = req.nextUrl.clone();
@@ -45,7 +53,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  const isAdminArea = pathname.startsWith("/admin") || pathname.startsWith("/mobile/admin");
+  const isAdminArea = pathname.startsWith("/admin");
   const isStaffArea = pathname.startsWith("/staff");
 
   if (isAdminArea && session.role !== "ADMIN") {
