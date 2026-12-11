@@ -2,6 +2,8 @@
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createApplicationAction, transitionApplicationAction } from "@/server/services/applications.service";
+import { formatIst } from "@/lib/time";
+import { formatINR } from "@/lib/utils";
 
 type App = { id:string; referenceNumber:string|null; status:string; requestedAmount:number; approvedAmount:number|null; disbursedAmount:number|null; rejectionReason:string|null; createdAt:string; lead:{id:string;name:string;phone:string}; bankName:string; schemeName:string; requiredDocuments:string[]; assignedTo:string; docs:{id:string;type:string;status:string;fileName:string}[]; history:{id:string;fromStatus:string|null;toStatus:string;changedAt:string;by:string;note:string|null}[] };
 type Lead = { id:string; name:string; phone:string };
@@ -53,8 +55,8 @@ export function ApplicationsClient({ apps, leads, banks, schemes }: { apps: App[
                 <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700">{a.status}</span>
                 <span className="text-xs text-slate-500">{a.referenceNumber || a.id.slice(-8)}</span>
               </div>
-              <div className="mt-1 text-sm text-slate-600">{a.lead.phone} ? {a.bankName} ? {a.schemeName}</div>
-              <div className="mt-1 text-xs text-slate-500">Owner: {a.assignedTo} ? Requested: ?{a.requestedAmount.toLocaleString("en-IN")} {a.approvedAmount ? `? Approved: ?${a.approvedAmount.toLocaleString("en-IN")}`:""} {a.disbursedAmount ? `? Disbursed: ?${a.disbursedAmount.toLocaleString("en-IN")}`:""}</div>
+              <div className="mt-1 text-sm text-slate-600">{a.lead.phone} • {a.bankName} • {a.schemeName}</div>
+              <div className="mt-1 text-xs text-slate-500">Owner: {a.assignedTo} • Requested: {formatINR(a.requestedAmount)} {a.approvedAmount ? `• Approved: ${formatINR(a.approvedAmount)}`:""} {a.disbursedAmount ? `• Disbursed: ${formatINR(a.disbursedAmount)}`:""}</div>
               {missing.length > 0 && <div className="mt-2 text-xs text-amber-700">Missing verified docs: {missing.join(", ")}</div>}
               {a.rejectionReason && <div className="mt-1 text-xs text-rose-700">Reason: {a.rejectionReason}</div>}
             </div>
@@ -82,7 +84,7 @@ export function ApplicationsClient({ apps, leads, banks, schemes }: { apps: App[
             <div>
               <h4 className="text-sm font-semibold text-slate-900 mb-2">Status history</h4>
               <div className="space-y-2">
-                {a.history.map(h => <div key={h.id} className="rounded-lg bg-slate-50 px-3 py-2 text-xs"><div className="font-medium text-slate-800">{h.fromStatus ? `${h.fromStatus} ? `:""}{h.toStatus}</div><div className="text-slate-500">{h.by} ? {new Date(h.changedAt).toLocaleString("en-IN")}{h.note?` ? ${h.note}`:""}</div></div>)}
+                {a.history.map(h => <div key={h.id} className="rounded-lg bg-slate-50 px-3 py-2 text-xs"><div className="font-medium text-slate-800">{h.fromStatus ? `${h.fromStatus} → `:""}{h.toStatus}</div><div className="text-slate-500">{h.by} • {formatIst(h.changedAt)}{h.note?` • ${h.note}`:""}</div></div>)}
               </div>
             </div>
           </div>}

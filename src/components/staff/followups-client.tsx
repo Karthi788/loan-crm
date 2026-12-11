@@ -2,6 +2,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { completeFollowUpAction } from "@/server/services/followups.service";
+import { formatIst } from "@/lib/time";
 
 type Item = { id:string; dueAt:string; note:string|null; lead:{id:string; name:string; phone:string; status:string} };
 
@@ -24,7 +25,7 @@ export function FollowUpsClient({ items, todayStart, todayEnd }: { items: Item[]
         {rows.map(f => <div key={f.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="font-medium text-slate-900">{f.lead.name} <span className="text-xs text-slate-500">({f.lead.status})</span></div>
-            <div className="text-xs text-slate-500">{f.lead.phone} ? Due {new Date(f.dueAt).toLocaleString("en-IN")}</div>
+            <div className="text-xs text-slate-500">{f.lead.phone} • Due {formatIst(f.dueAt)}</div>
             {f.note && <div className="text-xs text-slate-600 mt-1">{f.note}</div>}
           </div>
           <div className="flex gap-2">

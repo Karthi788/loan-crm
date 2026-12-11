@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import Papa from "papaparse";
 import * as XLSX from "xlsx";
 import { createLeadAction, bulkCreateLeadsAction } from "@/server/services/leads.service";
+import { formatIst } from "@/lib/time";
+import { formatINR } from "@/lib/utils";
 import { assignLeadsAction, autoDistributeAction } from "@/server/services/distribution.service";
 
 type Lead = { id: string; name: string; phone: string; email: string | null; city: string | null; source: string | null; loanAmount: number | null; status: string; createdAt: string; currentAssignee: { id: string; name: string } | null };
@@ -140,8 +142,8 @@ export function LeadsClient({ items, total, page, pageSize, q, status, staff, ba
                 <td className="px-3 py-3">{l.city || "-"}</td>
                 <td className="px-3 py-3"><StatusBadge status={l.status} /></td>
                 <td className="px-3 py-3">{l.currentAssignee?.name || <span className="text-slate-400">Unassigned</span>}</td>
-                <td className="px-3 py-3">{l.loanAmount ? `?${l.loanAmount.toLocaleString("en-IN")}` : "-"}</td>
-                <td className="px-3 py-3 text-slate-500">{new Date(l.createdAt).toLocaleDateString("en-IN")}</td>
+                <td className="px-3 py-3">{l.loanAmount ? formatINR(l.loanAmount) : "-"}</td>
+                <td className="px-3 py-3 text-slate-500">{formatIst(l.createdAt, "dd MMM yyyy")}</td>
               </tr>
             ))}
             {items.length === 0 && <tr><td colSpan={8} className="px-3 py-10 text-center text-slate-500">No leads found.</td></tr>}

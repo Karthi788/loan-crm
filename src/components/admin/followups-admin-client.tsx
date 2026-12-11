@@ -2,6 +2,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { completeFollowUpAction } from "@/server/services/followups.service";
+import { formatIst } from "@/lib/time";
 
 type Item = {
   id: string;
@@ -65,7 +66,7 @@ export function FollowUpsAdminClient({ items, todayStart, todayEnd }: { items: I
                 {f.lead.name} <span className="text-xs text-slate-500">({f.lead.status})</span>
               </div>
               <div className="text-xs text-slate-500">
-                {f.lead.phone} • Due {new Date(f.dueAt).toLocaleString("en-IN")} • {f.staff.name}
+                {f.lead.phone} • Due {formatIst(f.dueAt)} • {f.staff.name}
               </div>
               {f.note && <div className="mt-1 text-xs text-slate-600">{f.note}</div>}
             </div>

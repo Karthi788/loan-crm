@@ -1,6 +1,8 @@
 ﻿ "use client";
 import { useState, useTransition } from "react";
 import { logCallAction } from "@/server/services/calls.service";
+import { formatIst } from "@/lib/time";
+import { formatINR } from "@/lib/utils";
 
 type Lead = { id: string; name: string; phone: string; city: string | null; source: string | null; status: string; loanAmount: number | null; notes: string | null; nextFollowUp: string | null };
 
@@ -58,11 +60,11 @@ export function StaffDashboardClient({ initialLeads, initialCallsToday, targetCo
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="font-medium text-slate-900">{l.name}</div>
-                  <div className="text-xs text-slate-500">{l.phone} {l.city ? `? ${l.city}` : ""} {l.source ? `? ${l.source}` : ""}</div>
+                  <div className="text-xs text-slate-500">{l.phone} {l.city ? `• ${l.city}` : ""} {l.source ? `• ${l.source}` : ""}</div>
                 </div>
                 <span className="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-medium text-slate-700">{l.status}</span>
               </div>
-              {l.nextFollowUp && <div className="mt-1 text-xs text-amber-700">Follow-up: {new Date(l.nextFollowUp).toLocaleString("en-IN")}</div>}
+              {l.nextFollowUp && <div className="mt-1 text-xs text-amber-700">Follow-up: {formatIst(l.nextFollowUp)}</div>}
             </button>
           ))}
           {leads.length === 0 && <div className="px-4 py-10 text-center text-sm text-slate-500">No assigned leads in your queue.</div>}
@@ -84,8 +86,8 @@ export function StaffDashboardClient({ initialLeads, initialCallsToday, targetCo
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="text-lg font-semibold text-slate-900">{current.name}</div>
-                  <div className="text-sm text-slate-600">{current.phone} {current.city ? `? ${current.city}` : ""}</div>
-                  <div className="mt-1 text-xs text-slate-500">Status: {current.status} {current.loanAmount ? `? Loan ?${current.loanAmount.toLocaleString("en-IN")}` : ""}</div>
+                  <div className="text-sm text-slate-600">{current.phone} {current.city ? `• ${current.city}` : ""}</div>
+                  <div className="mt-1 text-xs text-slate-500">Status: {current.status} {current.loanAmount ? `• Loan ${formatINR(current.loanAmount)}` : ""}</div>
                 </div>
                 <a href={`tel:${current.phone}`} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">Tap to Call</a>
               </div>

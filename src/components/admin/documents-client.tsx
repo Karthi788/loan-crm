@@ -2,6 +2,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { verifyDocumentAction, rejectDocumentAction } from "@/server/services/documents.service";
+import { formatIst } from "@/lib/time";
 
 type Doc = { id:string; leadName:string; leadPhone:string; type:string; fileName:string; status:string; rejectionReason:string|null; uploadedBy:string; applicationRef:string; createdAt:string };
 
@@ -29,7 +30,7 @@ export function AdminDocumentsClient({ docs }: { docs: Doc[] }) {
             <td className="px-3 py-3"><div>{d.type}</div><div className="text-xs text-slate-500">{d.fileName}</div></td>
             <td className="px-3 py-3 text-xs text-slate-600">{d.applicationRef}</td>
             <td className="px-3 py-3"><span className={`rounded-full px-2 py-1 text-xs font-medium ${badge(d.status)}`}>{d.status}</span>{d.rejectionReason && <div className="mt-1 text-xs text-rose-600">Reason: {d.rejectionReason}</div>}</td>
-            <td className="px-3 py-3 text-slate-600">{d.uploadedBy}<div className="text-xs text-slate-400">{new Date(d.createdAt).toLocaleString("en-IN")}</div></td>
+            <td className="px-3 py-3 text-slate-600">{d.uploadedBy}<div className="text-xs text-slate-400">{formatIst(d.createdAt)}</div></td>
             <td className="px-3 py-3"><div className="flex flex-wrap gap-2">
               <button onClick={()=>openDoc(d.id)} className="rounded-lg border px-2.5 py-1.5 text-xs hover:bg-slate-50">View</button>
               {d.status==="UPLOADED" && <><button disabled={pending} onClick={()=>verify(d.id)} className="rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-medium text-white disabled:opacity-50">Verify</button>

@@ -40,3 +40,8 @@ next-env.d.ts
 .env
 .env.local
 
+.vercel
+.env*
+
+# Supabase CLI local state
+supabase/.temp/

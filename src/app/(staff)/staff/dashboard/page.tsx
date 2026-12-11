@@ -36,7 +36,7 @@ export default async function StaffDashboardPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Today?s Calling Queue</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Today&apos;s Calling Queue</h1>
         <p className="text-sm text-slate-500">Work through assigned leads, log outcomes quickly, and move to the next call.</p>
       </div>
 

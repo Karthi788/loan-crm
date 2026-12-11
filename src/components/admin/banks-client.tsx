@@ -2,6 +2,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createBankAction, toggleBankAction, createSchemeAction, toggleSchemeAction } from "@/server/services/banks.service";
+import { formatINR } from "@/lib/utils";
 
 type Bank = { id:string; name:string; code:string|null; isActive:boolean };
 type Scheme = { id:string; bankId:string; bankName:string; name:string; interestRate:number; minAmount:number; maxAmount:number; tenureMinMonths:number; tenureMaxMonths:number; processingFeePct:number|null; requiredDocuments:string[]; isActive:boolean };
@@ -63,7 +64,7 @@ export function BanksClient({ banks, schemes }: { banks: Bank[]; schemes: Scheme
             <td className="px-3 py-3">{s.bankName}</td>
             <td className="px-3 py-3 font-medium">{s.name}</td>
             <td className="px-3 py-3">{s.interestRate}%</td>
-            <td className="px-3 py-3">?{s.minAmount.toLocaleString("en-IN")} - ?{s.maxAmount.toLocaleString("en-IN")}</td>
+            <td className="px-3 py-3">{formatINR(s.minAmount)} - {formatINR(s.maxAmount)}</td>
             <td className="px-3 py-3">{s.tenureMinMonths}-{s.tenureMaxMonths}m</td>
             <td className="px-3 py-3 text-xs text-slate-600">{s.requiredDocuments.join(", ") || "-"}</td>
             <td className="px-3 py-3"><button disabled={pending} onClick={()=>act(()=>toggleSchemeAction(s.id,!s.isActive))} className={`rounded-full px-2.5 py-1 text-xs font-medium ${s.isActive?"bg-emerald-100 text-emerald-700":"bg-slate-200 text-slate-600"}`}>{s.isActive?"Active":"Inactive"}</button></td>

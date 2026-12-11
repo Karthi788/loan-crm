@@ -2,6 +2,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createEmployeeAction, toggleUserActiveAction, resetPasswordAction } from "@/server/services/users.service";
+import { formatIst } from "@/lib/time";
 
 type U = { id: string; name: string; email: string; phone: string | null; role: "ADMIN"|"STAFF"; isActive: boolean; createdAt: string };
 
@@ -57,7 +58,7 @@ export function EmployeesClient({ users }: { users: U[] }) {
                 <td className="px-3 py-3 text-slate-600">{u.email}</td>
                 <td className="px-3 py-3"><span className={`rounded-full px-2 py-1 text-xs font-medium ${u.role==="ADMIN"?"bg-violet-100 text-violet-700":"bg-blue-100 text-blue-700"}`}>{u.role}</span></td>
                 <td className="px-3 py-3"><span className={`rounded-full px-2 py-1 text-xs font-medium ${u.isActive?"bg-emerald-100 text-emerald-700":"bg-rose-100 text-rose-700"}`}>{u.isActive?"Active":"Inactive"}</span></td>
-                <td className="px-3 py-3 text-slate-500">{new Date(u.createdAt).toLocaleDateString("en-IN")}</td>
+                <td className="px-3 py-3 text-slate-500">{formatIst(u.createdAt, "dd MMM yyyy")}</td>
                 <td className="px-3 py-3">
                   <div className="flex flex-wrap gap-2">
                     <button disabled={pending} onClick={()=>toggle(u.id, !u.isActive)} className="rounded-lg border px-2.5 py-1.5 text-xs hover:bg-slate-50 disabled:opacity-50">{u.isActive?"Deactivate":"Activate"}</button>

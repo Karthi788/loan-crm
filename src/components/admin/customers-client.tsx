@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { formatINR } from "@/lib/utils";
+import { formatIst } from "@/lib/time";
 
 type Call = { id: string; outcome: string; remarks: string | null; calledAt: string; by: string };
 type Follow = { id: string; dueAt: string; note: string | null; status: string };
@@ -97,7 +98,7 @@ export function CustomersClient({ customers, leadsPath = "/admin/leads" }: { cus
                           <Field label="Email" value={c.email || "-"} />
                           <Field label="City" value={c.city || "-"} />
                           <Field label="Source" value={c.source || "-"} />
-                          <Field label="Created" value={new Date(c.createdAt).toLocaleDateString("en-IN")} />
+                          <Field label="Created" value={formatIst(c.createdAt, "dd MMM yyyy")} />
                           <Field label="Loan amount" value={c.loanAmount ? formatINR(c.loanAmount) : "-"} />
                         </div>
                       </Info>
@@ -109,7 +110,7 @@ export function CustomersClient({ customers, leadsPath = "/admin/leads" }: { cus
                             <div key={call.id} className="rounded-lg bg-slate-50 px-3 py-2 text-xs">
                               <div className="flex items-center justify-between">
                                 <span className="font-medium text-slate-800">{call.outcome}</span>
-                                <span className="text-slate-500">{new Date(call.calledAt).toLocaleString("en-IN")}</span>
+                                <span className="text-slate-500">{formatIst(call.calledAt)}</span>
                               </div>
                               {call.remarks && <div className="mt-1 text-slate-600">{call.remarks}</div>}
                               <div className="mt-1 text-slate-400">by {call.by}</div>
@@ -126,7 +127,7 @@ export function CustomersClient({ customers, leadsPath = "/admin/leads" }: { cus
                           {c.followUps.map((f) => (
                             <div key={f.id} className="rounded-lg bg-slate-50 px-3 py-2 text-xs">
                               <div className="flex items-center justify-between">
-                                <span className="font-medium text-slate-800">{new Date(f.dueAt).toLocaleString("en-IN")}</span>
+                                <span className="font-medium text-slate-800">{formatIst(f.dueAt)}</span>
                                 <span className="text-slate-500">{f.status}</span>
                               </div>
                               {f.note && <div className="mt-1 text-slate-600">{f.note}</div>}

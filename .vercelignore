@@ -1,0 +1,10 @@
+# Never upload local secrets to Vercel
+.env
+.env.*
+!.env.example
+
+# Local-only artifacts
+tests
+*.log
+build.log
+check-db.tmp.ts
